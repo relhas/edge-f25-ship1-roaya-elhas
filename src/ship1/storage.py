@@ -57,7 +57,12 @@ def add_entry(text: str) -> None:
     # - Create new_entry dict with "t" (timestamp) and "v" (text) keys
     # - Insert at beginning of entries list (newest first)
     # - Save the updated entries
-    raise NotImplementedError
+
+    timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()) 
+    new_entry = {"t" : timestamp, "v" : text} 
+    entries = load_entries()
+    entries.insert(0, new_entry)
+    save_entries(entries)
 
 def clear_entries() -> None:
     """Erase all entries (write an empty list)."""
@@ -70,7 +75,14 @@ def delete_entry(index: int) -> bool:
     # - Check if index is valid (1 <= index <= len(entries))
     # - If valid: remove entry at index-1 (convert to 0-based), save, return True
     # - If invalid: return False
-    raise NotImplementedError
+
+    entries = load_entries()
+    if 1 <= index <= len(entries):
+        del entries[index - 1]  # convert to 0-based
+        save_entries(entries)
+        return True
+    return False
+
 
 def search_entries(query: str) -> List[Dict]:
     """Search for entries containing the query text (case-insensitive)."""
@@ -79,4 +91,8 @@ def search_entries(query: str) -> List[Dict]:
     # - Convert query to lowercase for case-insensitive search
     # - Filter entries where query appears in entry["v"] (also lowercase)
     # - Return list of matching entries
-    raise NotImplementedError
+    q = query.strip().lower()
+    if not q:
+        return []
+    entries = load_entries()
+    return [e for e in entries if isinstance(e, dict) and "v" in e and q in str(e["v"]).lower()] 
